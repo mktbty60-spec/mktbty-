@@ -1,0 +1,64 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile with credits and subscription status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "User ID" },
+        "name": { "type": "string", "description": "Display Name" },
+        "email": { "type": "string", "description": "Profile Email" },
+        "tokens": { "type": "integer", "description": "Number of available CV credits" },
+        "isSubscribed": { "type": "boolean", "description": "Whether user is premium" },
+        "daily_generation_count": { "type": "integer", "description": "Daily count of generated items" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "tokens"]
+    },
+    "Exam": {
+      "title": "Resume Document",
+      "description": "Saved resume details and structure",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier" },
+        "title": { "type": "string", "description": "Title of the resume" },
+        "lesson": { "type": "string", "description": "Stringified CVData JSON structure" },
+        "subject": { "type": "string", "description": "Language: ar or en" },
+        "grade": { "type": "string", "description": "Educational Level or Class" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "teacherName": { "type": "string", "description": "Full Name in the resume" },
+        "schoolName": { "type": "string", "description": "School or University Name" },
+        "stateName": { "type": "string", "description": "Address" },
+        "examTime": { "type": "string", "description": "Phone number" },
+        "customInstructions": { "type": "string", "description": "Email address" },
+        "mode": { "type": "string", "description": "Creation Mode" }
+      },
+      "required": ["id", "title", "lesson", "subject"]
+    },
+    "Transaction": {
+      "title": "Verified Transaction",
+      "description": "Registers used transaction id to prevent replication / reuse",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Last 4 digits of the transaction" },
+        "usedBy": { "type": "string", "description": "User ID of the user who recharged" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "usedBy"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Information about active platform users"
+    },
+    "/exams/{examId}": {
+      "schema": "Exam",
+      "description": "List of all generated resume documents"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Security log to verify and prevent reuse of transaction IDs"
+    }
+  }
+}

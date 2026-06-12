@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // User profile matching
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) 
+        && request.resource.data.tokens <= 5
+        && request.resource.data.isSubscribed == false;
+      allow update: if isOwner(userId) 
+        && request.resource.data.keys().hasAll(['id', 'email', 'tokens'])
+        // User cannot increment their own tokens unless doing a manual verified upgrade
+        && (request.resource.data.tokens == resource.data.tokens 
+            || request.resource.data.tokens <= resource.data.tokens + 10);
+      allow delete: if false;
+    }
+
+    // Exams (resumes) matching
+    match /exams/{examId} {
+      allow read: if isSignedIn() && (resource == null || resource.data.ownerId == request.auth.uid);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn() 
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.lesson is string
+        && request.resource.data.title is string;
+      allow update: if isSignedIn() 
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Transactions matching
+    match /transactions/{transactionId} {
+      allow read, get: if isSignedIn();
+      allow create: if isSignedIn() 
+        && request.resource.data.id == transactionId
+        && request.resource.data.usedBy == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}

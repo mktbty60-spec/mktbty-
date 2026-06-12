@@ -1,0 +1,11 @@
+{
+  "name": "مكتبتي - صانع السيرة الذاتية الذكي",
+  "description": "منصة ذكية سهلة وعصرية لتصميم وتوليد سير ذاتية احترافية باللغتين العربية والإنجليزية لجميع الفئات والمستويات التعليمية والمهنية بضغطة زر واحدة متوافقة مع معايير A4.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
